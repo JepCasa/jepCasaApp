@@ -434,6 +434,10 @@ export class JovenesService {
 
         const resultado = await respuesta.json();
 
+        if (resultado?.ok === false) {
+            throw new Error(resultado.error ?? 'El servidor rechazó la respuesta');
+        }
+
         /**
          * La respuesta cambió en Google Sheets.
          *

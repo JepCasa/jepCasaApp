@@ -1202,3 +1202,208 @@
     padding: 4px 9px;
     border-radius: 20px;
 }
+/* ========================================
+   CIERRE DEL ESTUDIO
+======================================== */
+
+.aviso-cierre {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    text-align: center;
+    font-weight: 600;
+    color: #fde68a;
+    background: rgba(250, 204, 21, .08);
+    border: 1px solid rgba(250, 204, 21, .35);
+    border-radius: 12px;
+}
+
+.badge-cerrado {
+    background: #334155;
+    color: #cbd5e1;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: .9rem;
+}
+
+/* ========================================
+   BOTÓN RESULTADO (resaltado)
+======================================== */
+
+.btn-resultado {
+    border-radius: 20px;
+    border: 2px solid #facc15;
+    color: #facc15;
+    background: rgba(250, 204, 21, .08);
+    font-weight: 700;
+    box-shadow: 0 0 12px rgba(250, 204, 21, .35);
+}
+
+.btn-resultado:hover,
+.btn-resultado.activo {
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    border-color: #facc15;
+    color: #1e293b;
+}
+
+/* ========================================
+   PANEL RESULTADO FINAL
+======================================== */
+
+.resultado-panel {
+    max-width: 900px;
+    margin: 0 auto 2rem;
+}
+
+.resultado-encabezado {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.resultado-trofeo {
+    font-size: 3rem;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.resultado-encabezado h3 {
+    font-family: 'Playfair Display', serif;
+    color: #facc15;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.resultado-encabezado small {
+    color: #94a3b8;
+}
+
+.resultado-equipo {
+    position: relative;
+    height: 100%;
+    text-align: center;
+    padding: 28px 20px 20px;
+    background: rgba(30, 41, 59, .75);
+    border: 1px solid rgba(255, 255, 255, .06);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+
+.resultado-equipo.ganador {
+    border: 2px solid #facc15;
+    box-shadow: 0 0 24px rgba(250, 204, 21, .35);
+}
+
+.badge-ganador {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #facc15;
+    color: #1e293b;
+    font-size: .8rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.resultado-nombre {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: white;
+}
+
+.resultado-puntos {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: white;
+    line-height: 1.2;
+    margin-top: 6px;
+}
+
+.resultado-puntos span {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #94a3b8;
+}
+
+.resultado-equipo small {
+    display: block;
+    margin-top: 6px;
+    color: #94a3b8;
+}
+
+.resultado-empate {
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #facc15;
+}
+
+.resultado-detalle {
+    margin-top: 2rem;
+    padding: 20px;
+    background: rgba(30, 41, 59, .6);
+    border: 1px solid rgba(255, 255, 255, .05);
+    border-radius: 16px;
+}
+
+.resultado-detalle h5 {
+    text-align: center;
+    color: white;
+    margin-bottom: 1rem;
+}
+
+.tabla-resultado {
+    width: 100%;
+    border-collapse: collapse;
+    color: #e2e8f0;
+}
+
+.tabla-resultado th,
+.tabla-resultado td {
+    padding: 8px 10px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+
+.tabla-resultado th:first-child,
+.tabla-resultado td:first-child {
+    text-align: left;
+}
+
+.tabla-resultado th {
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: .85rem;
+}
+
+.tabla-resultado td.mes-ganado {
+    color: #facc15;
+    font-weight: 700;
+}
+
+.tabla-resultado tfoot td {
+    border-bottom: none;
+    border-top: 2px solid rgba(250, 204, 21, .4);
+    font-weight: 800;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .resultado-puntos {
+        font-size: 2.1rem;
+    }
+
+    .resultado-detalle {
+        padding: 14px;
+    }
+
+    .tabla-resultado th,
+    .tabla-resultado td {
+        padding: 6px;
+        font-size: .9rem;
+    }
+}

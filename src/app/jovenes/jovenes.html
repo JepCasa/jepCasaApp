@@ -46,7 +46,7 @@
 
             Estudio Jóvenes JEP
 
-            <span class=>
+            <span>
                 {{ ' - ' + configuracion.anio + ' - ' }}
             </span>
 
@@ -70,8 +70,17 @@
 
     </div>
 
+    <!-- AVISO DE CIERRE -->
+
+    @if (estudioCerrado) {
+    <div class="aviso-cierre mb-3">
+        🔒 El estudio {{ configuracion.anio }} está cerrado. ¡Gracias por participar!
+    </div>
+    }
+
     <!-- BUSCADOR -->
 
+    @if (!mostrandoResultado) {
     <div class="row justify-content-center mb-3">
 
         <div class="col-lg-4 col-md-4">
@@ -81,6 +90,7 @@
         </div>
 
     </div>
+    }
 
     <!-- MESES -->
 
@@ -88,8 +98,9 @@
 
         @for(mes of meses; track mes.id){
 
-        <button class="btn btn-sm" (click)="cambiarMes(mes.id)" [class.btn-primary]="mesSeleccionado==mes.id"
-            [class.btn-outline-primary]="mesSeleccionado!=mes.id">
+        <button class="btn btn-sm" (click)="cambiarMes(mes.id)"
+            [class.btn-primary]="!mostrandoResultado && mesSeleccionado==mes.id"
+            [class.btn-outline-primary]="mostrandoResultado || mesSeleccionado!=mes.id">
 
             {{mes.nombre}}
 
@@ -97,7 +108,99 @@
 
         }
 
+        <button class="btn btn-sm btn-resultado" [class.activo]="mostrandoResultado" (click)="verResultado()">
+
+            🏆 Resultado
+
+        </button>
+
     </div>
+
+    @if (mostrandoResultado) {
+
+    <!-- RESULTADO FINAL -->
+
+    <div class="resultado-panel">
+
+        <div class="resultado-encabezado">
+            <div class="resultado-trofeo">🏆</div>
+            <h3>Resultado final {{ configuracion.anio }}</h3>
+            <small>Puntos totales hasta el {{ textoFechaCierre }}</small>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <div class="resultado-equipo" [class.ganador]="resultado.ganador === 1">
+                    @if (resultado.ganador === 1) {
+                    <span class="badge-ganador">👑 Ganador</span>
+                    }
+                    <div class="resultado-nombre">{{ equipo1.nombre }}</div>
+                    <div class="resultado-puntos">{{ resultado.puntos1 }} <span>pts</span></div>
+                    <div class="progress">
+                        <div class="progress-bar" [style.width.%]="resultado.porcentaje1"></div>
+                    </div>
+                    <small>{{ resultado.porcentaje1 }}%</small>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="resultado-equipo" [class.ganador]="resultado.ganador === 2">
+                    @if (resultado.ganador === 2) {
+                    <span class="badge-ganador">👑 Ganador</span>
+                    }
+                    <div class="resultado-nombre">{{ equipo2.nombre }}</div>
+                    <div class="resultado-puntos">{{ resultado.puntos2 }} <span>pts</span></div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" [style.width.%]="resultado.porcentaje2"></div>
+                    </div>
+                    <small>{{ resultado.porcentaje2 }}%</small>
+                </div>
+            </div>
+
+        </div>
+
+        @if (resultado.ganador === 0) {
+        <div class="resultado-empate">🤝 ¡Empate!</div>
+        }
+
+        @if (resultado.porMes.length > 0) {
+        <div class="resultado-detalle">
+
+            <h5>Puntos por mes</h5>
+
+            <table class="tabla-resultado">
+                <thead>
+                    <tr>
+                        <th>Mes</th>
+                        <th>{{ equipo1.nombre }}</th>
+                        <th>{{ equipo2.nombre }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (fila of resultado.porMes; track fila.mes) {
+                    <tr>
+                        <td>{{ fila.nombre }}</td>
+                        <td [class.mes-ganado]="fila.puntos1 > fila.puntos2">{{ fila.puntos1 }}</td>
+                        <td [class.mes-ganado]="fila.puntos2 > fila.puntos1">{{ fila.puntos2 }}</td>
+                    </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td>Total</td>
+                        <td>{{ resultado.puntos1 }}</td>
+                        <td>{{ resultado.puntos2 }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+        </div>
+        }
+
+    </div>
+
+    } @else {
 
     <!-- RIVALIDAD -->
 
@@ -252,11 +355,19 @@
                         ⭐ {{ calcularPuntos(estudio) }} pts
                     </span>
 
+                    @if (!estudioCerrado) {
                     <button class="btn btn-success" (click)="abrirEdicion(estudio)">
 
                         ✏️ Editar respuesta
 
                     </button>
+                    }
+
+                    }@else if (estudioCerrado) {
+
+                    <span class="badge-cerrado">
+                        🔒 Cerrado
+                    </span>
 
                     }@else{
 
@@ -342,7 +453,41 @@
 
     </div>
 
+    }
+
 </div>
+
+<!-- MODAL ESTUDIO CERRADO -->
+
+@if (mostrarAvisoCierre) {
+
+<div class="modal-aviso-overlay" (click)="cerrarAvisoCierre()">
+
+    <div class="modal-aviso" (click)="$event.stopPropagation()">
+
+        <div class="modal-aviso-icon">
+            🔒
+        </div>
+
+        <h3>
+            Estudio cerrado
+        </h3>
+
+        <p class="modal-aviso-texto">
+            El estudio {{ configuracion.anio }} está cerrado. Ya no se pueden enviar ni editar respuestas.
+        </p>
+
+        <button class="btn btn-warning btn-entendido" (click)="cerrarAvisoCierre()">
+
+            Entendido
+
+        </button>
+
+    </div>
+
+</div>
+
+}
 
 <!-- MODAL ESTUDIO NO DISPONIBLE -->
 

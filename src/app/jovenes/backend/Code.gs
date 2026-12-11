@@ -23,6 +23,12 @@ var NOMBRE_HOJA_RESPUESTAS = 'Respuestas';
 var NOMBRE_HOJA_ESTUDIOS = 'Estudios';
 
 /**
+ * Estudio cerrado: el servidor rechaza cualquier respuesta nueva o edición.
+ * Poné false para volver a habilitarlo.
+ */
+var ESTUDIO_CERRADO = true;
+
+/**
  * Recibe el POST desde la app.
  * Body (JSON): { estudio_id, texto, fecha }
  *  - estudio_id: id de la tarjeta (Estudios).
@@ -52,6 +58,10 @@ function guardarRespuesta(datos) {
 
   if (!estudioId || !texto) {
     return { ok: false, error: 'Faltan datos (estudio_id o texto)' };
+  }
+
+  if (ESTUDIO_CERRADO) {
+    return { ok: false, error: 'El estudio está cerrado' };
   }
 
   try {

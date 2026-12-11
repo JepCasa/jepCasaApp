@@ -52,6 +52,27 @@ interface FechaComparable {
   anio: number;
 }
 
+// =========================
+// CIERRE DEL ESTUDIO
+// ESTUDIO_CERRADO: bloquea responder y editar respuestas.
+// FECHA_CIERRE: se cuentan las respuestas dadas hasta este día inclusive.
+// =========================
+
+const ESTUDIO_CERRADO = true;
+const FECHA_CIERRE: FechaComparable = { dia: 11, mes: 12, anio: 2026 };
+const TEXTO_FECHA_CIERRE = 'viernes 11/12';
+
+function fechaANumero(fecha: FechaComparable): number {
+  return fecha.anio * 10000 + fecha.mes * 100 + fecha.dia;
+}
+
+interface ResultadoMes {
+  mes: number;
+  nombre: string;
+  puntos1: number;
+  puntos2: number;
+}
+
 // function parsearFecha(fecha: string, anioReferencia: number): FechaComparable | null {
 
 //   const partes = fecha.split('/').map(n => parseInt(n, 10));
@@ -317,6 +338,27 @@ export class Jovenes implements OnInit {
   mostrarAvisoFecha = false;
 
   estudioBloqueado: any = null;
+
+  // =========================
+  // CIERRE / RESULTADO FINAL
+  // =========================
+
+  readonly estudioCerrado = ESTUDIO_CERRADO;
+
+  readonly textoFechaCierre = TEXTO_FECHA_CIERRE;
+
+  mostrarAvisoCierre = false;
+
+  mostrandoResultado = false;
+
+  resultado = {
+    puntos1: 0,
+    puntos2: 0,
+    porcentaje1: 50,
+    porcentaje2: 50,
+    ganador: 0,
+    porMes: [] as ResultadoMes[]
+  };
   // =========================
   // INIT
   // =========================
@@ -434,6 +476,11 @@ export class Jovenes implements OnInit {
         new Date().getMonth() + 1
       );
 
+      // Con el estudio cerrado, se abre directamente el resultado final
+      if (this.estudioCerrado) {
+        this.verResultado();
+      }
+
       this.cdr.detectChanges();
 
     } catch (error) {
@@ -459,6 +506,7 @@ export class Jovenes implements OnInit {
   }
 
   cambiarMes(mes: number) {
+    this.mostrandoResultado = false;
     this.mesSeleccionado = mes;
 
     this.libroActual =
@@ -487,6 +535,64 @@ export class Jovenes implements OnInit {
       this.libroActual,
       this.estudios
     );
+  }
+
+  // =========================
+  // RESULTADO FINAL
+  // =========================
+
+  verResultado(): void {
+    this.mostrandoResultado = true;
+    this.estudioEnEdicion = null;
+    this.calcularResultado();
+  }
+
+  calcularResultado(): void {
+
+    const porMes: ResultadoMes[] = this.meses.map(m => ({
+      mes: m.id,
+      nombre: m.nombre,
+      puntos1: 0,
+      puntos2: 0
+    }));
+
+    let puntos1 = 0;
+    let puntos2 = 0;
+
+    this.estudiosOriginales.forEach(estudio => {
+
+      if (estudio.estado !== 'Respondida') {
+        return;
+      }
+
+      const puntos = this.calcularPuntos(estudio);
+      const fila = porMes.find(m => m.mes === estudio.mes);
+
+      if (estudio.equipo === 1) {
+        puntos1 += puntos;
+        if (fila) fila.puntos1 += puntos;
+      }
+
+      if (estudio.equipo === 2) {
+        puntos2 += puntos;
+        if (fila) fila.puntos2 += puntos;
+      }
+    });
+
+    const total = puntos1 + puntos2;
+
+    this.resultado = {
+      puntos1,
+      puntos2,
+      porcentaje1: total > 0 ? Math.round((puntos1 * 100) / total) : 50,
+      porcentaje2: total > 0 ? Math.round((puntos2 * 100) / total) : 50,
+      ganador: puntos1 > puntos2 ? 1 : puntos2 > puntos1 ? 2 : 0,
+      porMes: porMes.filter(m => m.puntos1 > 0 || m.puntos2 > 0)
+    };
+  }
+
+  cerrarAvisoCierre(): void {
+    this.mostrarAvisoCierre = false;
   }
 
   mostrarInfoLibro = false;
@@ -626,6 +732,12 @@ export class Jovenes implements OnInit {
 
   abrirEdicion(estudio: Estudio) {
 
+    // Estudio del año cerrado: no se puede responder ni editar
+    if (this.estudioCerrado) {
+      this.mostrarAvisoCierre = true;
+      return;
+    }
+
     // No permitir responder antes de la fecha correspondiente
     if (!this.puedeResponder(estudio)) {
       this.estudioBloqueado = estudio;
@@ -676,6 +788,12 @@ export class Jovenes implements OnInit {
       (this.textosRespuesta[estudio.id] ?? '').trim();
 
     if (!texto || this.guardandoRespuesta) {
+      return;
+    }
+
+    if (this.estudioCerrado) {
+      this.estudioEnEdicion = null;
+      this.mostrarAvisoCierre = true;
       return;
     }
 
@@ -796,6 +914,19 @@ export class Jovenes implements OnInit {
     );
 
     if (!respuesta?.fecha) {
+      return 0;
+    }
+
+    // Las respuestas posteriores al cierre no suman
+    const fechaRespuesta = parsearFecha(
+      respuesta.fecha,
+      new Date().getFullYear()
+    );
+
+    if (
+      fechaRespuesta &&
+      fechaANumero(fechaRespuesta) > fechaANumero(FECHA_CIERRE)
+    ) {
       return 0;
     }
 
